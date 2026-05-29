@@ -4,6 +4,7 @@
 #include <string.h>
 //    Global Variables
 char debug_mode = 0;          // 0  off, 1  on
+char display_mode = 0;        // 0  hexadecimal (off), 1 decimal (on)
 char file_name[128] = "";     // empty string init
 int unit_size = 1;            // default size is 1
 unsigned char mem_buf[10000]; // memory buffer
@@ -104,7 +105,19 @@ void load_into_memory()
 
     printf("Loaded %d units into memory\n", length);
 }
-void toggle_display_mode() { printf("Not implemented yet\n"); }
+void toggle_display_mode()
+{
+    if (display_mode == 0)
+    {
+        display_mode = 1;
+        printf("Decimal display flag now on, decimal representation\n");
+    }
+    else
+    {
+        display_mode = 0;
+        printf("Decimal display flag now off, hexadecimal representation\n");
+    }
+}
 void memory_display() { printf("Not implemented yet\n"); }
 void save_into_file() { printf("Not implemented yet\n"); }
 void memory_modify() { printf("Not implemented yet\n"); }
