@@ -46,17 +46,48 @@ void set_file_name()
         }
     }
 }
-void set_unit_size() { printf("Not implemented yet\n"); }
+void set_unit_size()
+{
+    char input[256];
+    printf("Enter unit size (1, 2, or 4): ");
+    if (fgets(input, 256, stdin) != NULL)
+    {
+        int size = atoi(input);
+        if (size == 1 || size == 2 || size == 4)
+        {
+            unit_size = size;
+            if (debug_mode)
+            {
+                fprintf(stderr, "Debug: set size to %d\n", unit_size);
+            }
+        }
+        else
+        {
+            printf("Invalid unit size. Must be 1, 2, or 4.\n");
+        }
+    }
+    else
+    {
+        printf("Invalid input. Please enter a number.\n");
+    }
+}
 void load_into_memory() { printf("Not implemented yet\n"); }
 void toggle_display_mode() { printf("Not implemented yet\n"); }
 void memory_display() { printf("Not implemented yet\n"); }
 void save_into_file() { printf("Not implemented yet\n"); }
 void memory_modify() { printf("Not implemented yet\n"); }
-void quit() { printf("Not implemented yet\n"); }
+void quit()
+{
+    if (debug_mode)
+    {
+        fprintf(stderr, "quitting\n");
+    }
+    exit(0);
+}
 
 struct fun_desc menu[] = {
-    {"Toggle <D>ebug Mode", toggle_debug_mode},
-    {"Set <F>ile Name", set_file_name},
+    {"Toggle <D>ebug Mode", toggle_debug_mode}, // done
+    {"Set <F>ile Name", set_file_name},         // done
     {"Set <U>nit Size", set_unit_size},
     {"<L>oad Into Memory", load_into_memory},
     {"<T>oggle Display Mode", toggle_display_mode},
