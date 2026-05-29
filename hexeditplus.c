@@ -71,7 +71,39 @@ void set_unit_size()
         printf("Invalid input. Please enter a number.\n");
     }
 }
-void load_into_memory() { printf("Not implemented yet\n"); }
+void load_into_memory()
+{
+    if (file_name[0] == '\0') // empty?
+    {
+        printf("Error: file name is empty. Please set a file name first.\n");
+        return;
+    }
+
+    FILE *file = fopen(file_name, "rb");
+    if (file == NULL)
+    {
+        printf("Error: cannot open file...\n");
+        return;
+    }
+
+    fprintf(stderr, "Please enter <location> <length>\n");
+
+    int location, length;
+    char input[256];
+    fgets(input, sizeof(input), stdin);
+    sscanf(input, "%x %d", &location, &length);
+
+    if (debug_mode)
+    {
+        fprintf(stderr, "Debug: file name: '%s', location: %x, length: %d\n", file_name, location, length);
+    }
+
+    fseek(file, location, SEEK_SET);
+    fread(mem_buf, unit_size, length, file);
+    fclose(file);
+
+    printf("Loaded %d units into memory\n", length);
+}
 void toggle_display_mode() { printf("Not implemented yet\n"); }
 void memory_display() { printf("Not implemented yet\n"); }
 void save_into_file() { printf("Not implemented yet\n"); }
