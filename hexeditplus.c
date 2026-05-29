@@ -118,7 +118,69 @@ void toggle_display_mode()
         printf("Decimal display flag now off, hexadecimal representation\n");
     }
 }
-void memory_display() { printf("Not implemented yet\n"); }
+void memory_display()
+{
+    char input[256];
+    int addr, length;
+
+    printf("Enter address and length\n");
+    if (fgets(input, sizeof(input), stdin) == NULL)
+        return;
+
+    if (sscanf(input, "%x %d", &addr, &length) != 2)
+    {
+        printf("Invalid input. Please enter <address> in hex and <length> in decimal.\n");
+        return;
+    }
+
+    void *ptr = (addr == 0) ? (void *)mem_buf : (void *)addr;
+
+    static char *hex_formats[] = {"%#hhx\n", "%#hx\n", "No such unit", "%#x\n"};
+    static char *dec_formats[] = {"%#hhd\n", "%#hd\n", "No such unit", "%#d\n"};
+
+    // headline
+    if (display_mode == 1)
+    {
+        printf("Decimal\n=======\n");
+    }
+    else
+    {
+        printf("Hexadecimal\n===========\n");
+    }
+
+    for (int i = 0; i < length; i++)
+    {
+        int val = 0;
+        // getting the value according to the unit size
+        if (unit_size == 1)
+        {
+            val = ((unsigned char *)ptr)[i];
+        }
+        else if (unit_size == 2)
+        {
+            val = ((unsigned short *)ptr)[i];
+        }
+        else if (unit_size == 4)
+        {
+            val = ((unsigned int *)ptr)[i];
+        }
+        else
+        {
+            printf("Invalid unit size\n");
+            return;
+        }
+
+        // print the value according to the display mode
+        if (display_mode == 1)
+        {
+            printf(dec_formats[unit_size - 1], val);
+        }
+        else
+        {
+            printf(hex_formats[unit_size - 1], val);
+        }
+    }
+}
 void save_into_file() { printf("Not implemented yet\n"); }
 void memory_modify() { printf("Not implemented yet\n"); }
 void quit()
