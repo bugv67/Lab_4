@@ -28,7 +28,24 @@ void toggle_debug_mode()
         fprintf(stderr, "Debug flag now off\n");
     }
 }
-void set_file_name() { printf("Not implemented yet\n"); }
+void set_file_name()
+{
+
+    printf("Enter file name: ");
+    if (fgets(file_name, sizeof(file_name), stdin) != NULL)
+    {
+        // Remove newline character if present
+        size_t len = strlen(file_name);
+        if (len > 0 && file_name[len - 1] == '\n')
+        {
+            file_name[len - 1] = '\0';
+        }
+        if (debug_mode)
+        {
+            fprintf(stderr, "Debug: file name set to '%s'\n", file_name);
+        }
+    }
+}
 void set_unit_size() { printf("Not implemented yet\n"); }
 void load_into_memory() { printf("Not implemented yet\n"); }
 void toggle_display_mode() { printf("Not implemented yet\n"); }
@@ -38,7 +55,7 @@ void memory_modify() { printf("Not implemented yet\n"); }
 void quit() { printf("Not implemented yet\n"); }
 
 struct fun_desc menu[] = {
-    {"Toggle <D>ebug Mode", toggle_debug},
+    {"Toggle <D>ebug Mode", toggle_debug_mode},
     {"Set <F>ile Name", set_file_name},
     {"Set <U>nit Size", set_unit_size},
     {"<L>oad Into Memory", load_into_memory},
@@ -58,8 +75,8 @@ int main()
     {
         // Print the menu
         printf("Choose action:\n");
-
-        for (int i = 0; menu[i].name != NULL; i++)
+        int i = 0;
+        for (; menu[i].name != NULL; i++)
         {
             printf("%d- %s\n", i, menu[i].name);
         }
@@ -69,7 +86,8 @@ int main()
             break;
         }
         choice = atoi(input);
-        if (choice < 0 || menu[choice].fun == NULL)
+
+        if (choice > i || choice < 0 || menu[choice].fun == NULL)
         {
             printf("Not in menu \n");
             continue;
@@ -78,4 +96,4 @@ int main()
     }
 
     return 0;
-}
+};
