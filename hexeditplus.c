@@ -181,7 +181,72 @@ void memory_display()
         }
     }
 }
-void save_into_file() { printf("Not implemented yet\n"); }
+void save_into_file()
+{ // basically the same as load into memory
+    // but in reverse, and with an option to choose the source (mem_buf or an address)
+    char input[256];
+    int add, location, length;
+
+    if (file_name[0] == '\0')
+    {
+        printf("Error: file name is empty. Please set a file name first.\n");
+        return;
+    }
+
+    FILE *file = fopen(file_name, "r+b");
+    if (file == NULL)
+    {
+        printf("Error: cannot open file for writing...\n");
+        return;
+    }
+
+    // how much to read and from where
+    printf("Please enter <source-address> <target-location> <length>\n");
+    if (fgets(input, sizeof(input), stdin) == NULL)
+    {
+        fclose(file);
+        return;
+    }
+
+    if (sscanf(input, "%x %x %d", &add, &location, &length) != 3)
+    {
+        printf("Invalid input.\n");
+        fclose(file);
+        return;
+    }
+
+    if (debug_mode)
+    {
+        fprintf(stderr, "Debug: file name: '%s', source_addr: %x, target_loc: %x, length: %d\n",
+                file_name, add, location, length);
+    }
+
+    fseek(file, 0, SEEK_END);     // juping to the end
+    long file_size = ftell(file); // get the size
+
+    if (location > file_size)
+    {
+        printf("Error: target location is too big.\n");
+        fclose(file);
+        return;
+    }
+    // ptr to the source data
+    void *src_ptr;
+    if (add == 0)
+    {
+        src_ptr = (void *)mem_buf;
+    }
+    else
+    {
+        src_ptr = (void *)add;
+    }
+
+    // jumping to the point and writing
+    fseek(file, location, SEEK_SET);
+    fwrite(src_ptr, unit_size, length, file);
+
+    fclose(file);
+}
 void memory_modify() { printf("Not implemented yet\n"); }
 void quit()
 {
