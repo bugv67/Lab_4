@@ -11,8 +11,9 @@ unsigned char mem_buf[10000]; // memory buffer
 size_t mem_count = 0;         // counts how many bytes are loaded
 
 struct fun_desc
-{ // for menu : name and funv
+{
     char *name;
+    char key;
     void (*fun)();
 };
 
@@ -247,7 +248,58 @@ void save_into_file()
 
     fclose(file);
 }
-void memory_modify() { printf("Not implemented yet\n"); }
+void memory_modify()
+{
+    char input[256];
+    int location, val;
+
+    printf("Please enter <location> <val>\n");
+    if (fgets(input, sizeof(input), stdin) == NULL)
+    {
+        return;
+    }
+
+    if (sscanf(input, "%x %x", &location, &val) != 2)
+    {
+        printf("Invalid input.\n");
+        return;
+    }
+
+    if (debug_mode)
+    {
+        fprintf(stderr, "Debug: location: %x, val: %x\n", location, val);
+    }
+    // check if the location is valid and not out of bounds
+    if (location < 0 || location + unit_size > 10000)
+    {
+        printf("Error: location out of bounds.\n");
+        return;
+    }
+    //  ptr == (generic pionter) location  because can be char or int
+    void *ptr = (void *)(mem_buf + location);
+    if (unit_size == 1)
+    { // accesing the memory(ptr casting)
+        unsigned char *char_ptr = (unsigned char *)ptr;
+        unsigned char char_val = (unsigned char)val;
+        *char_ptr = char_val;
+    }
+    else if (unit_size == 2)
+    {
+        unsigned short *short_ptr = (unsigned short *)ptr;
+        unsigned short short_val = (unsigned short)val;
+        *short_ptr = short_val;
+    }
+    else if (unit_size == 4)
+    {
+        unsigned int *int_ptr = (unsigned int *)ptr;
+        unsigned int int_val = (unsigned int)val;
+        *int_ptr = int_val;
+    }
+    else
+    {
+        printf("Invalid unit size\n");
+    }
+}
 void quit()
 {
     if (debug_mode)
@@ -258,15 +310,15 @@ void quit()
 }
 
 struct fun_desc menu[] = {
-    {"Toggle <D>ebug Mode", toggle_debug_mode}, // done
-    {"Set <F>ile Name", set_file_name},         // done
-    {"Set <U>nit Size", set_unit_size},
-    {"<L>oad Into Memory", load_into_memory},
-    {"<T>oggle Display Mode", toggle_display_mode},
-    {"<M>emory Display", memory_display},
-    {"<S>ave Into File", save_into_file},
-    {"Memory Modif<y>", memory_modify},
-    {"<Q>uit", quit},
+    {"Toggle <D>ebug Mode", 'D', toggle_debug_mode}, // done
+    {"Set <F>ile Name", 'F', set_file_name},         // done
+    {"Set <U>nit Size", 'U', set_unit_size},
+    {"<L>oad Into Memory", 'L', load_into_memory},
+    {"<T>oggle Display Mode", 'T', toggle_display_mode},
+    {"<M>emory Display", 'M', memory_display},
+    {"<S>ave Into File", 'S', save_into_file},
+    {"Memory Modif<y>", 'Y', memory_modify},
+    {"<Q>uit", 'Q', quit},
     {NULL, NULL}};
 
 int main()
@@ -278,24 +330,44 @@ int main()
     {
         // Print the menu
         printf("Choose action:\n");
-        int i = 0;
-        for (; menu[i].name != NULL; i++)
+        for (int i = 0; menu[i].name != NULL; i++)
         {
-            printf("%d- %s\n", i, menu[i].name);
+            printf("%s\n", menu[i].name);
         }
+
+        // get input
         if (fgets(input, sizeof(input), stdin) == NULL)
         {
             printf("Error reading input. Exiting.\n");
             break;
         }
-        choice = atoi(input);
 
-        if (choice > i || choice < 0 || menu[choice].fun == NULL)
+        char choice = input[0];
+        // if had nothing
+        if (choice == '\n')
         {
-            printf("Not in menu \n");
             continue;
         }
-        menu[choice].fun();
+
+        int found = 0;
+
+        for (int i = 0; menu[i].name != NULL; i++)
+        {
+            if (menu[i].key == choice)
+            {
+                menu[i].fun(); // start the function
+                found = 1;
+                break;
+            }
+        }
+
+        //
+        if (!found)
+        {
+            printf("Not in menu \n");
+        }
+
+        printf("\n");
     }
 
     return 0;
